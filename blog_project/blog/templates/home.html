@@ -1,18 +1,24 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <h3>Home Page {{ current_user.username }}</h3>
+<h3>Home Page {{ current_user.username }}</h3>
 
-    <div class="card">
-        {% for post in posts %}
-            <div class="card-body">
-                <h6>{{ post.title }}</h6>
-                <a href="{{ url_for('detail', post_id=post.id) }}" class="btn btn-info">Show</a>
-                {% if post.author == current_user %}
-                    <a href="{{ url_for('delete', post_id=post.id) }}" class="btn btn-danger">Delete</a>
-                    <a href="{{ url_for('update', post_id=post.id) }}" class="btn btn-primary">Update</a>                                
-                {% endif %}                
-            </div>
-        {% endfor %}
+<div class="card">
+    {% for post in posts %}
+    <div class="card-body">
+        <h6>{{ post.title }}</h6>
+        <div>
+            {% for tag in post.tags %}
+            <a href="{{ url_for('tag_posts', tag_name=tag.name) }}"><span class="badge badge-secondary">{{ tag.name
+                    }}</span></a>
+            {% endfor %}
+        </div>
+        <a href="{{ url_for('detail', post_id=post.id) }}" class="btn btn-info">Show</a>
+        {% if post.author == current_user %}
+        <a href="{{ url_for('delete', post_id=post.id) }}" class="btn btn-danger">Delete</a>
+        <a href="{{ url_for('update', post_id=post.id) }}" class="btn btn-primary">Update</a>
+        {% endif %}
     </div>
+    {% endfor %}
+</div>
 {% endblock %}

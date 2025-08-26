@@ -39,15 +39,17 @@ class LoginForm(FlaskForm):
 
 
 class UpdateProfileForm(FlaskForm):
-    username = StringField('user name', validators=[DataRequired(), Length(min=4, max=25)])    
+    username = StringField('user name', validators=[
+                           DataRequired(), Length(min=4, max=25)])
     password = PasswordField('password', validators=[DataRequired()])
 
 
 class PostForm(FlaskForm):
     title = StringField('title', validators=[DataRequired()])
     content = TextAreaField('content', validators=[DataRequired()])
+    tags = StringField('tags', validators=[DataRequired()])
+
 
 class SearchForm(FlaskForm):
     query = StringField('Post Title', validators=[DataRequired()])
-    submit = SubmitField('Search')    
-    
+    submit = SubmitField('Search')

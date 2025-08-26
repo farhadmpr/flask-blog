@@ -1,15 +1,18 @@
 {% extends 'base.html' %}
 
 {% block content %}
-    <form method="post">
-        {{ form.csrf_token }}
+<form method="post">
+    {{ form.csrf_token }}
 
-        {{ form.title.label}}
-        {{ form.title}}
+    {{ form.title.label}}
+    {{ form.title}}
 
-        {{ form.content.label }}
-        {{ form.content }}
+    {{ form.content.label }}
+    {{ form.content }}
 
-        <input type="submit" value="Save">
-    </form>
+    {{form.tags.label}}
+    {{form.tags}}
+
+    <input type="submit" value="Save">
+</form>
 {% endblock content %}
