@@ -1,7 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request, abort
 from . import app, db, bcrypt
-from .forms import RegistrationForm, LoginForm, UpdateProfileForm, PostForm , SearchForm
-from .models import User, Post
+from .forms import RegistrationForm, LoginForm, UpdateProfileForm, PostForm, SearchForm
+from .models import User, Post, Tag
 from flask_login import login_user, current_user, logout_user, login_required
 
 
@@ -78,6 +78,7 @@ def profile():
 
     return render_template('profile.html', form=form)
 
+
 @app.route('/post/new', methods=['GET', 'POST'])
 @login_required
 def new_post():
@@ -88,6 +89,12 @@ def new_post():
             content=form.title.data,
             author=current_user
         )
+        tags_list = [tag.strip() for tag in form.tags.data.split(',')]
+        for tag_name in tags_list:
+            tag = Tag.query.filter_by(name=tag_name).first()
+            if not tag:
+                tag = Tag(name=tag_name)
+            post.tags.append(tag)
         db.session.add(post)
         db.session.commit()
         flash('post created')
@@ -111,31 +118,48 @@ def delete(post_id):
 @login_required
 def update(post_id):
     post = Post.query.get_or_404(post_id)
-    
+
     if post.author != current_user:
         abort(403)
 
     form = PostForm()
-    
+
     if form.validate_on_submit():
         post.title = form.title.data
         post.content = form.content.data
+        post.tags.clear()
+
+        tags_list = [tag.strip() for tag in form.tags.data.split(',')]
+        for tag_name in tags_list:
+            tag = Tag.query.filter_by(name=tag_name).first()
+            if not tag:
+                tag = Tag(name=tag_name)
+            post.tags.append(tag)
         db.session.commit()
         flash('post updated', 'success')
         return redirect(url_for('detail', post_id=post.id))
     elif request.method == 'GET':
         form.title.data = post.title
         form.content.data = post.content
+        form.tags.data = ','.join([tag.name for tag in post.tags])
         return render_template('update.html', form=form)
 
-@app.route('/post/search' , methods=['GET', 'POST'])
+
+@app.route('/post/search', methods=['GET', 'POST'])
 def search():
-    form = SearchForm()  
+    form = SearchForm()
     if form.validate_on_submit():
-        posts = Post.query.filter(Post.title.like(f"%{form.query.data}%")).all()
+        posts = Post.query.filter(
+            Post.title.like(f"%{form.query.data}%")).all()
         if posts:
-            return render_template('search.html', posts=posts , form=form)
+            return render_template('search.html', posts=posts, form=form)
         else:
-            flash('No such post has been found!','danger')
-            return render_template('search.html',form=form)    
-    return render_template('search.html', form=form)          
+            flash('No such post has been found!', 'danger')
+            return render_template('search.html', form=form)
+    return render_template('search.html', form=form)
+
+
+@app.route('/tag/<string:tag_name>')
+def tag_posts(tag_name):
+    tag = Tag.query.filter_by(name=tag_name).first_or_404()
+    return render_template('tag_posts.html', posts=tag.posts, tag_name=tag_name)
