@@ -14,7 +14,11 @@ def home():
 @app.route('/post/<int:post_id>')
 def detail(post_id):
     post = Post.query.get_or_404(post_id)
-    return render_template('detail.html', post=post)
+    post.view_count += 1
+    db.session.commit()
+    return render_template('detail.html', post=post, view_count=post.view_count)
+
+
 
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -85,7 +89,7 @@ def new_post():
     if form.validate_on_submit():
         post = Post(
             title=form.title.data,
-            content=form.title.data,
+            content=form.content.data,
             author=current_user
         )
         db.session.add(post)
@@ -93,6 +97,8 @@ def new_post():
         flash('post created')
         return redirect(url_for('profile'))
     return render_template('new_post.html', form=form)
+
+
 
 
 @app.route('/post/<int:post_id>/delete')

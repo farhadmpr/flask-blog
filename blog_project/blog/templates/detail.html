@@ -6,4 +6,5 @@
     <small>{{ post.date.strftime('%Y-%m-%d') }}</small>
     <hr>
     <p>{{ post.content|safe }}</p>
+    <p>views: {{view_count }} </p>
 {% endblock content %}
